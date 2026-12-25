@@ -45,7 +45,8 @@ if (!flat.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const DW = Math.max(...'0123456789'.split('').map(k => GLYPHS[k].w)) - 10;
   way.innerHTML = S.map((s, i) => s.name ? `<button data-go="${i}">${s.name}</button>` : '').join('') + '<span id="hint">Scroll</span>';
   const go = [...way.querySelectorAll('button')];
-  let W, H, start = [], total;
+  let W, H, V, start = [], total;                      // H: screen with the phone's address bar showing, V: with it hidden. Layout uses H, backgrounds and slides use V
+  const BLEED = 240;                                 // the canvas also runs this far past the bottom (same number in style.css)
 
   /* where each number sits on screen, and the thickest spot in it */
   function lay(s, str = s.n) {
@@ -57,7 +58,7 @@ if (!flat.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return { g, pos, k, base: top + capH, top, right: x + 30 * k, under: s.band && !small ? top - H * .008 : top + capH + (small ? 20 : clamp(H * .04, 20, 42)) + (dollar ? capH * .1 : 0) };
   }
   function measure() {
-    W = innerWidth; H = $('#stage').clientHeight; const d = Math.min(2, devicePixelRatio || 1); cv.width = W * d; cv.height = H * d; cv.d = d;
+    W = innerWidth; H = $('#stage').clientHeight; const d = Math.min(2, devicePixelRatio || 1); V = Math.max(H, cv.clientHeight - BLEED); cv.width = W * d; cv.height = (V + BLEED) * d; cv.d = d;
     let y = 0; S.forEach((s, i) => {
       const q = secs[i], und = q.querySelector('.under'), side = s.side, head = q.querySelector('.who, header'); s.fit = 1; s.over = 0; const uh = () => s.play !== 'dives' ? und.offsetHeight : (t => { const m = Math.max(...DIVES.map(d => { $who.textContent = d[1]; return und.offsetHeight; })); $who.textContent = t; return m; })($who.textContent);  /* the longest of the three headlines counts */  s.head = head.offsetTop + head.offsetHeight; q.classList.remove('tight');
       const parts = s.play ? ['', 'at1', 'at2'].slice(0, side.children.length) : [''], tall = () => Math.max(...parts.map(k => { q.classList.remove('at1', 'at2'); if (k) q.classList.add(k); const d = side.scrollHeight - side.clientHeight; q.classList.remove('at1', 'at2'); return d; }));   // the tallest state counts
@@ -77,10 +78,10 @@ if (!flat.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (s.dive) {                        // dive target: thickest digit, and the zoom that makes its ink fill the screen
         let best = 0; s.L.g.forEach((q, j) => { if (q.f[2] > s.L.g[best].f[2]) best = j; });
         const q = s.L.g[best], fx = s.L.pos[best] + q.f[0] * s.L.k, fy = s.L.base - s.over - q.f[1] * s.L.k, r = q.f[2] * s.L.k;
-        s.R = Math.hypot(W, H) / 2 / r * 1.06; s.px = (s.R * fx - W / 2) / (s.R - 1); s.py = (s.R * fy - H / 2) / (s.R - 1);
+        s.R = Math.hypot(W / 2, V - H / 2) / r * 1.6; s.px = (s.R * fx - W / 2) / (s.R - 1); s.py = (s.R * fy - H / 2) / (s.R - 1);
       }
     });
-    total = y; $('#room').style.height = total + H + 'px';
+    total = y; $('#room').style.height = total + V + 'px';
   }
   const number = (i, a, tx, ty, L) => { c.fillStyle = ink(i); L.g.forEach((q, j) => { c.setTransform(cv.d * a * L.k, 0, 0, -cv.d * a * L.k, cv.d * (a * L.pos[j] + tx), cv.d * (a * L.base + ty)); c.fill(q.p); }); };
 
@@ -91,7 +92,7 @@ if (!flat.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = s.room; c.fillRect(0, 0, cv.width, cv.height);
     let L = s.L;
     if (s.live) L = lay(s, PLAY[s.play](u));
-    const push = t && !s.dive, z = s.dive ? s.R ** e : 1, tx = s.dive ? s.px * (1 - z) : 0, ty = s.dive ? s.py * (1 - z) : push ? -t * H : 0, up = (1 - t) * H, n = S[i + 1];
+    const push = t && !s.dive, z = s.dive ? s.R ** e : 1, tx = s.dive ? s.px * (1 - z) : 0, ty = s.dive ? s.py * (1 - z) : push ? -t * V : 0, up = (1 - t) * V, n = S[i + 1];
     if (push) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = n.room; c.fillRect(0, up * cv.d, cv.width, cv.height); }
     number(i, z, tx, ty - s.over * z + lag, L);
     let a2 = 0;
@@ -102,14 +103,14 @@ if (!flat.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     secs.forEach((q, j) => {
       const here = j === i, next = j === i + 1, o = here ? (s.dive && t ? clamp(1 - t * 5) : 1) : next ? (push ? 1 : clamp((t - .84) / .16)) : 0;
       q.style.opacity = o; q.style.pointerEvents = o > .6 ? 'auto' : 'none';
-      q.style.transform = here ? (push ? `translateY(${-pan - t * H}px)` : t || pan ? `translateY(${-pan}px) scale(${Math.min(1.5, z)})` : 'none') : next && o ? (push ? `translateY(${up}px)` : `scale(${a2})`) : 'none';
+      q.style.transform = here ? (push ? `translateY(${-pan - t * V}px)` : t || pan ? `translateY(${-pan}px) scale(${Math.min(1.5, z)})` : 'none') : next && o ? (push ? `translateY(${up}px)` : `scale(${a2})`) : 'none';
       if (here || o) { q.style.setProperty('--grow', here ? (i > 1 ? 1 : ease(clamp(u * 2.2 + .25))) : push ? ease(clamp((t - .35) / .6)) : ease(.25)); if (S[j].live && next) PLAY[S[j].play](0); }
     });
     const near = t > .5 ? i + 1 : i;
-    if (near !== shown) { shown = near; go.forEach(b => +b.dataset.go === owner(near) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); { const b = go.find(b => +b.dataset.go === owner(near)); way.scrollTo({ left: b.offsetLeft - way.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); } $('#hint').style.opacity = near ? 0 : 1; }
+    if (near !== shown) { shown = near; document.body.style.background = S[near].room; go.forEach(b => +b.dataset.go === owner(near) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); { const b = go.find(b => +b.dataset.go === owner(near)); way.scrollTo({ left: b.offsetLeft - way.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); } $('#hint').style.opacity = near ? 0 : 1; }
     // the two menus wear the colour of whichever screen is under them
-    const T = push && t > .95 ? i + 1 : push ? i : near, B = push && t > .04 ? i + 1 : push ? i : near, solid = push || (s.over && !t), calm = !s.dive || !(t > .06 && t < .93);
-    bar.className = light(T) ? 'light' : 'dark'; way.className = light(B) ? 'light' : 'dark'; bar.style.background = T && solid ? S[T].room : 'transparent'; way.style.background = solid ? S[B].room : 'transparent';
+    const T = push && up < H * .05 ? i + 1 : push ? i : near, B = push && up < innerHeight - 30 ? i + 1 : push ? i : near, solid = push || (s.over && !t), calm = !s.dive || !(t > .06 && t < .93);
+    bar.className = light(T) ? 'light' : 'dark'; way.className = light(B) ? 'light' : 'dark'; bar.style.background = T && solid ? S[T].room : 'transparent'; way.style.background = solid || (s.dive && t > .5) ? S[B].room : 'transparent';
     bar.style.opacity = T && calm ? 1 : 0; bar.style.visibility = T && calm ? 'visible' : 'hidden'; way.style.opacity = calm ? 1 : 0; bar.style.pointerEvents = T ? 'auto' : 'none';
   }
   /* the page eases toward the scroll position, so a mouse wheel moves it smoothly */
@@ -122,8 +123,8 @@ if (!flat.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   secs.forEach((q, i) => q.addEventListener('focusin', () => { if (shown !== i) toScene(i); }));
   addEventListener('keydown', e => { const k = { ArrowDown: .12, ArrowUp: -.12 }[e.key]; if (k && !e.target.closest('button,a')) { e.preventDefault(); scrollBy({ top: k * H }); } });
   const refit = () => { const y = scrollY, a = [...start, total]; let i = S.length - 1; while (i > 0 && y < a[i]) i--; const f = total ? (y - a[i]) / (a[i + 1] - a[i] || 1) : 0; measure(); const n = [...start, total]; if (y) scrollTo(0, n[i] + f * (n[i + 1] - n[i])); cur = scrollY; paint(); };   // same screen, same spot, after any resize
-  let lw = 0, lh = 0; addEventListener('resize', () => { if (innerWidth !== lw || Math.abs(innerHeight - lh) > 120) { lw = innerWidth; lh = innerHeight; refit(); } });
-  lw = innerWidth; lh = innerHeight; refit(); document.fonts?.ready.then(refit); addEventListener('load', refit);
+  let lw = 0, lh = 0; addEventListener('resize', () => { const h = $('#stage').clientHeight; if (innerWidth !== lw || Math.abs(h - lh) > (innerWidth <= 820 ? 120 : 2)) { lw = innerWidth; lh = h; refit(); } });
+  lw = innerWidth; lh = $('#stage').clientHeight; refit(); document.fonts?.ready.then(refit); addEventListener('load', refit);
   const jump = secs.findIndex(q => q.id && '#' + q.id === location.hash); const to = back || jump; if (to > 0) { history.scrollRestoration = 'manual'; seen = to; const land = () => { scrollTo(0, start[to] + S[to].hold * H * .05); cur = scrollY; paint(); }; land(); addEventListener('load', land, { once: true }); }   // links such as /#wbd
   window.__one = { at: () => { let i = S.length - 1; while (i && scrollY < start[i] - H * .4) i--; return i; }, start: () => start, S, H: () => H, total: () => total };
 } else if (back) { seen = back; history.scrollRestoration = 'manual'; const land = () => secs[back].scrollIntoView(); land(); addEventListener('load', land, { once: true }); }
