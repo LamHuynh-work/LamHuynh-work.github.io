@@ -591,3 +591,95 @@ body > #way{right:0;border-top:1px solid rgba(20,20,19,.22);padding-right:var(--
  #workflow .wf-specialist-card{padding-inline:clamp(10px,1.1vw,15px)}
  #workflow .wf-specialist-card b{font-size:clamp(14px,1.25vw,18px);white-space:nowrap}
 }
+
+/* Quick View is a readable pitchbook, not a frozen animation frame. */
+.still section{padding-block:36px 56px;scroll-margin-top:58px}
+.still #top{padding-top:82px}
+.still section>header,.still section>.who{margin-top:0}
+.still .num{overflow-wrap:normal;white-space:nowrap;margin:8px 0 12px;font-size:clamp(64px,16vw,136px)}
+.still .sw>*+*{margin-top:0}
+@media(min-width:821px){
+ .still section{grid-template-rows:auto auto 1fr;align-items:start;column-gap:clamp(26px,4.2vw,64px);row-gap:18px}
+ .still section>.num{font-size:clamp(76px,11.3vw,164px);align-self:start}
+ .still section>.under{align-self:start}
+ .still section>.side{align-self:start}
+}
+@media(max-width:820px){
+ .still section{padding-block:30px 48px}
+ .still #top{padding-top:78px}
+ .still section>.under{margin-top:14px!important}
+ .still section>.side{margin-top:22px!important}
+ .still .edu strong{white-space:normal}
+ .still .kit span{display:block}
+ .still .kit li{min-height:0}
+ .still .kit svg{flex:none;height:60px;margin:10px 0}
+}
+
+/* Each research example gets its own full-width deal exhibit in Quick View. */
+.still #deal-examples{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:12px}
+.still #deal-examples>header,.still #deal-examples>.under,.still #deal-examples>.side{grid-column:1;grid-row:auto}
+.still #deal-examples>.num,.still #deal-examples #who{display:none}
+.still #deal-examples>.under{margin:0!important}
+.still #deal-examples>.under h3{display:none}
+.still #deal-examples>.under>p{margin:0;font-size:clamp(14px,1.25vw,18px);color:#64635f}
+.still #deal-examples>.dc{display:flex;gap:0;margin:0!important}
+.still #deal-examples .dive{flex:none;border-top:2px solid var(--black);padding:clamp(14px,2vw,25px) 0 20px;margin:0!important}
+.still #deal-examples .hero{border:0;padding:0 0 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);align-items:center;justify-items:center;gap:clamp(12px,1.8vw,26px);min-height:80px;--u:clamp(55px,6vw,93px);--sun:clamp(44px,5.1vw,76px)}
+.still #deal-examples .hero>img{width:min(100%,calc(var(--u)*var(--s)));height:auto;max-height:64px;object-fit:contain;object-position:center}
+.still #deal-examples .hero>span{white-space:normal;text-align:center;font-weight:700;line-height:1.2;font-size:clamp(16px,1.65vw,23px)}
+.still #deal-examples .hero .by{justify-content:center;gap:6px;width:100%;max-width:100%}
+.still #deal-examples .hero .by img{flex:0 1 auto;max-width:100%;height:auto;max-height:65px;object-position:center}
+.still #deal-examples .hero .by .sun2{width:auto;height:var(--sun);max-width:32%}
+.still #deal-examples .hero .by b{font-size:clamp(22px,2.8vw,42px);white-space:nowrap}
+.still #deal-examples .dc dl{grid-template-columns:minmax(0,1.1fr) minmax(0,.75fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:clamp(12px,2vw,26px);margin:0}
+.still #deal-examples .dc dl div{padding:9px 0 0}
+.still #deal-examples .dc dt{font-size:clamp(14px,1.35vw,19px)}
+.still #deal-examples .dc dd{font-size:clamp(14px,1.3vw,19px);line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:820px){
+ .still #deal-examples .dive{padding:17px 0 22px}
+ .still #deal-examples .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0;gap:10px;--u:clamp(40px,11vw,65px);--sun:44px;padding-bottom:15px}
+ .still #deal-examples .hero>img{grid-column:1;grid-row:1;max-height:48px;align-self:center}
+ .still #deal-examples .hero .by{grid-column:2;grid-row:1}
+ .still #deal-examples .hero .by img{max-height:48px}
+ .still #deal-examples .hero .by .sun2{max-width:30%;height:36px}
+ .still #deal-examples .hero .by b{font-size:clamp(19px,5.2vw,28px)}
+ .still #deal-examples .hero>span{grid-column:1/-1;grid-row:2;font-size:16px;color:#333}
+ .still #deal-examples .dc dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+ .still #deal-examples .dc dt,.still #deal-examples .dc dd{font-size:15px}
+}
+
+/* Trading and precedent exhibits must each line up with their own explanation. */
+.still #comps>.under,.still #comps>.under>.sw,.still #comps>.side{display:contents!important}
+.still #comps .sw>div,.still #comps .side>.dive{margin:0!important;align-self:start}
+.still #comps .sw>div:before{font-size:clamp(70px,10vw,138px);margin-bottom:8px;white-space:nowrap}
+.still #comps .side>.dive .cap{margin-bottom:10px}
+@media(min-width:821px){
+ .still #comps{grid-template-rows:auto auto auto;row-gap:30px}
+ .still #comps .sw>div:nth-child(1){grid-column:1;grid-row:2}
+ .still #comps .sw>div:nth-child(2){grid-column:1;grid-row:3;border-top:1px solid #f3f3f16b;padding-top:22px}
+ .still #comps .side>.dive:nth-child(1){grid-column:2;grid-row:2}
+ .still #comps .side>.dive:nth-child(2){grid-column:2;grid-row:3;border-top:1px solid #f3f3f16b;padding-top:22px}
+}
+@media(max-width:820px){
+ .still #comps{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(5,auto);gap:14px}
+ .still #comps>header{grid-row:1}
+ .still #comps .sw>div:nth-child(1){grid-row:2}
+ .still #comps .side>.dive:nth-child(1){grid-row:3}
+ .still #comps .sw>div:nth-child(2){grid-row:4;border-top:1px solid #f3f3f16b;padding-top:20px;margin-top:8px!important}
+ .still #comps .side>.dive:nth-child(2){grid-row:5}
+ .still #comps .sw>div:before{font-size:clamp(68px,18vw,100px)}
+ .still #comps .peers{height:310px}
+ .still #comps .prec{height:360px}
+}
+
+/* Widen dense data exhibits and keep the logo groups and artwork proportional. */
+@media(min-width:821px){
+ .still section.wide{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}
+ .still #deal-examples,.still #workflow{grid-template-columns:minmax(0,1fr)}
+ .still #ai .both p{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:12px 0}
+ .still #skills .kit svg{min-height:50px;max-height:95px}
+ .still #experience .jobs{grid-template-rows:clamp(70px,11vh,110px) auto repeat(3,minmax(max-content,1fr))}
+ .still #experience .jobs li{padding:12px 0 8px}
+}
+.still #contact .posters{height:auto;aspect-ratio:4/5;max-height:540px;min-height:0;width:100%;grid-auto-rows:minmax(0,1fr)}
+.still #contact{padding-bottom:76px}
